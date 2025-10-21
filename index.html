@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora por Colores</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin: 30px;
+    background: #f7f9fa;
+  }
+
+  h1 {
+    margin-bottom: 15px;
+    color: #333;
+  }
+
+  .botones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .boton {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    font-size: 22px;
+    font-weight: bold;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.1s ease-in-out;
+  }
+
+  .boton:active { transform: scale(0.95); }
+
+  #amarillo { background: #f1c40f; color: black; }
+  #verde { background: #27ae60; }
+  #rosa { background: #e84393; }
+  #azul { background: #2980b9; }
+  #rojo { background: #c0392b; }
+  #negro { background: #2c3e50; }
+  #dorado { background: linear-gradient(45deg, #f5c542, #b68d00); color: #fff; }
+  #plateado { background: linear-gradient(45deg, #bdc3c7, #7f8c8d); color: #fff; }
+
+  #total {
+    margin-top: 25px;
+    font-size: 28px;
+    font-weight: bold;
+  }
+
+  #reset {
+    margin-top: 15px;
+    padding: 10px 25px;
+    font-size: 18px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    background: #95a5a6;
+    color: white;
+  }
+
+  #historial {
+    margin-top: 25px;
+    text-align: left;
+    max-width: 380px;
+    margin-left: auto;
+    margin-right: auto;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    padding: 15px;
+  }
+
+  #historial h3 {
+    margin-top: 0;
+    text-align: center;
+  }
+
+  ul {
+    list-style-type: none;
+    padding: 0;
+  }
+
+  li {
+    font-size: 16px;
+    padding: 4px 0;
+    border-bottom: 1px solid #eee;
+  }
+</style>
+</head>
+<body>
+
+<h1>💶 Calculadora por Colores</h1>
+
+<div class="botones">
+  <button id="amarillo" class="boton">+5€</button>
+  <button id="verde" class="boton">+10€</button>
+  <button id="rosa" class="boton">+15€</button>
+  <button id="azul" class="boton">+20€</button>
+  <button id="rojo" class="boton">+30€</button>
+  <button id="negro" class="boton">+40€</button>
+  <button id="dorado" class="boton">+50€</button>
+  <button id="plateado" class="boton">+100€</button>
+</div>
+
+<div id="total">Total: 0€</div>
+<button id="reset">Reiniciar</button>
+
+<div id="historial">
+  <h3>🧾 Historial</h3>
+  <ul id="lista"></ul>
+</div>
+
+<script>
+  let total = parseFloat(localStorage.getItem("total")) || 0;
+  let historial = JSON.parse(localStorage.getItem("historial")) || [];
+
+  const mostrar = () => {
+    document.getElementById("total").innerText = `Total: ${total}€`;
+    localStorage.setItem("total", total);
+    mostrarHistorial();
+  };
+
+  const mostrarHistorial = () => {
+    const lista = document.getElementById("lista");
+    lista.innerHTML = "";
+    historial.slice(-10).reverse().forEach(item => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      lista.appendChild(li);
+    });
+    localStorage.setItem("historial", JSON.stringify(historial));
+  };
+
+  const agregar = (valor, color) => {
+    total += valor;
+    const fecha = new Date().toLocaleString();
+    historial.push(`${fecha}: +${valor}€ (${color})`);
+    mostrar();
+  };
+
+  const asignarEvento = (id, valor, color) => {
+    const boton = document.getElementById(id);
+    boton.addEventListener("click", () => agregar(valor, color));
+    boton.addEventListener("touchstart", (e) => { e.preventDefault(); agregar(valor, color); });
+  };
+
+  asignarEvento("amarillo", 5, "amarillo");
+  asignarEvento("verde", 10, "verde");
+  asignarEvento("rosa", 15, "rosa");
+  asignarEvento("azul", 20, "azul");
+  asignarEvento("rojo", 30, "rojo");
+  asignarEvento("negro", 40, "negro");
+  asignarEvento("dorado", 50, "dorado");
+  asignarEvento("plateado", 100, "plateado");
+
+  document.getElementById("reset").addEventListener("click", () => {
+    if (confirm("¿Seguro que quieres reiniciar el total y el historial?")) {
+      total = 0;
+      historial = [];
+      localStorage.removeItem("total");
+      localStorage.removeItem("historial");
+      mostrar();
+    }
+  });
+
+  mostrar();
+</script>
+
+</body>
+</html>
